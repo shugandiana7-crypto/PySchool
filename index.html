@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PySchool - Изучай Python играя!</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        .background {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; overflow: hidden;
+        }
+        .grid-pattern {
+            position: absolute; width: 100%; height: 100%;
+            background-image:
+                linear-gradient(rgba(74,222,128,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(74,222,128,0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+        .floating-circle {
+            position: absolute; border-radius: 50%; opacity: 0.1;
+            animation: float 20s infinite ease-in-out;
+        }
+        .circle-1 { width: 300px; height: 300px; background: linear-gradient(135deg,#4ade80,#22d3ee); top:10%; left:10%; animation-delay:0s; }
+        .circle-2 { width: 200px; height: 200px; background: linear-gradient(135deg,#22d3ee,#3b82f6); top:60%; right:10%; animation-delay:-5s; }
+        .circle-3 { width: 250px; height: 250px; background: linear-gradient(135deg,#f59e0b,#4ade80); bottom:20%; left:30%; animation-delay:-10s; }
+        @keyframes float {
+            0%,100% { transform: translate(0,0) scale(1); }
+            25% { transform: translate(30px,-30px) scale(1.1); }
+            50% { transform: translate(-20px,20px) scale(0.9); }
+            75% { transform: translate(20px,30px) scale(1.05); }
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
+
+        header { text-align: center; padding: 40px 20px; position: relative; }
+        .logo {
+            font-size: 3.5rem; font-weight: 800;
+            background: linear-gradient(135deg, #4ade80, #22d3ee, #3b82f6);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+            text-shadow: 0 0 60px rgba(74,222,128,0.3); margin-bottom: 10px;
+        }
+        .tagline { font-size: 1.2rem; color: #94a3b8; font-weight: 300; }
+
+        .header-buttons {
+            position: absolute; top: 20px; right: 20px;
+            display: flex; gap: 10px; align-items: center;
+        }
+        .about-btn, .auth-btn, .profile-btn {
+            background: rgba(74,222,128,0.1);
+            border: 1px solid rgba(74,222,128,0.3);
+            color: #4ade80;
+            padding: 10px 20px; border-radius: 25px;
+            cursor: pointer; font-size: 0.9rem; transition: all 0.3s ease;
+        }
+        .about-btn:hover, .auth-btn:hover, .profile-btn:hover {
+            background: rgba(74,222,128,0.2); transform: translateY(-2px);
+        }
+        .auth-btn { background: rgba(59,130,246,0.1); border-color: rgba(59,130,246,0.3); color: #93c5fd; }
+        .auth-btn:hover { background: rgba(59,130,246,0.2); }
+        .profile-btn { background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.3); color: #fbbf24; }
+        .profile-btn:hover { background: rgba(245,158,11,0.2); }
+
+        .difficulty-section { text-align: center; margin: 40px 0; }
+        .difficulty-title { font-size: 1.5rem; margin-bottom: 20px; color: #e2e8f0; }
+        .difficulty-buttons { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; }
+        .diff-btn {
+            padding: 15px 40px; border: none; border-radius: 30px;
+            font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease;
+            position: relative; overflow: hidden;
+        }
+        .diff-btn::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent);
+            transition: left 0.5s ease;
+        }
+        .diff-btn:hover::before { left: 100%; }
+        .diff-btn.easy { background: linear-gradient(135deg,#22c55e,#16a34a); color: white; box-shadow: 0 4px 15px rgba(34,197,94,0.4); }
+        .diff-btn.medium { background: linear-gradient(135deg,#f59e0b,#d97706); color: white; box-shadow: 0 4px 15px rgba(245,158,11,0.4); }
+        .diff-btn.hard { background: linear-gradient(135deg,#ef4444,#dc2626); color: white; box-shadow: 0 4px 15px rgba(239,68,68,0.4); }
+        .diff-btn:hover { transform: translateY(-3px); }
+        .diff-btn.active { transform: scale(1.1); box-shadow: 0 6px 25px rgba(74,222,128,0.5); }
+
+        .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; padding: 40px 0; }
+        .game-card {
+            background: rgba(30,41,59,0.8); border-radius: 20px; padding: 30px;
+            border: 1px solid rgba(74,222,128,0.2); transition: all 0.3s ease;
+            backdrop-filter: blur(10px); cursor: pointer;
+        }
+        .game-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(74,222,128,0.5);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3), 0 0 30px rgba(74,222,128,0.1);
+        }
+        .game-icon { font-size: 3rem; margin-bottom: 20px; }
+        .game-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 10px; color: #f1f5f9; }
+        .game-description { color: #94a3b8; line-height: 1.6; margin-bottom: 20px; }
+        .play-btn {
+            width: 100%; padding: 15px;
+            background: linear-gradient(135deg,#4ade80,#22d3ee);
+            border: none; border-radius: 15px; color: #0f172a;
+            font-size: 1.1rem; font-weight: 700; cursor: pointer; transition: all 0.3s ease;
+        }
+        .play-btn:hover { transform: scale(1.02); box-shadow: 0 10px 30px rgba(74,222,128,0.4); }
+        .play-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        .game-screen {
+            display: none; background: rgba(30,41,59,0.95); border-radius: 20px; padding: 40px;
+            border: 1px solid rgba(74,222,128,0.3); backdrop-filter: blur(10px); margin-top: 20px;
+        }
+        .game-screen.active { display: block; animation: slideIn 0.5s ease; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .game-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 15px; }
+        .game-info { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+        .timer { background: rgba(239,68,68,0.2); padding: 10px 20px; border-radius: 25px; font-size: 1.2rem; font-weight: 600; color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
+        .score { background: rgba(74,222,128,0.2); padding: 10px 20px; border-radius: 25px; font-size: 1.2rem; font-weight: 600; color: #86efac; border: 1px solid rgba(74,222,128,0.3); }
+        .progress { background: rgba(59,130,246,0.2); padding: 10px 20px; border-radius: 25px; font-size: 1.2rem; font-weight: 600; color: #93c5fd; border: 1px solid rgba(59,130,246,0.3); }
+        .close-btn { background: rgba(239,68,68,0.2); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; padding: 10px 20px; border-radius: 25px; cursor: pointer; font-size: 0.9rem; transition: all 0.3s ease; }
+        .close-btn:hover { background: rgba(239,68,68,0.3); }
+
+        .question-container { background: rgba(15,23,42,0.8); border-radius: 15px; padding: 30px; margin-bottom: 30px; }
+        .question-text { font-size: 1.3rem; margin-bottom: 20px; color: #e2e8f0; }
+        .code-block { background: #1e1e3f; border-radius: 10px; padding: 20px; font-family: 'Consolas','Monaco',monospace; font-size: 1rem; line-height: 1.8; overflow-x: auto; border: 1px solid rgba(74,222,128,0.2); color: #e2e8f0; white-space: pre-wrap; }
+        .answers-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .answer-btn {
+            padding: 20px; background: rgba(51,65,85,0.8); border: 2px solid rgba(100,116,139,0.5);
+            border-radius: 15px; color: #e2e8f0; font-size: 1rem; cursor: pointer; transition: all 0.3s ease;
+            font-family: 'Consolas','Monaco',monospace;
+        }
+        .answer-btn:hover { border-color: #4ade80; background: rgba(74,222,128,0.1); }
+        .answer-btn.correct { background: rgba(34,197,94,0.3); border-color: #22c55e; animation: pulse 0.5s ease; }
+        .answer-btn.wrong { background: rgba(239,68,68,0.3); border-color: #ef4444; animation: shake 0.5s ease; }
+        @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+
+        .code-input { width: 100%; background: #1e1e3f; border: 2px solid rgba(74,222,128,0.3); border-radius: 10px; padding: 20px; font-family: 'Consolas','Monaco',monospace; font-size: 1rem; line-height: 1.8; color: #e2e8f0; resize: vertical; min-height: 150px; }
+        .code-input:focus { outline: none; border-color: #4ade80; }
+        .submit-btn { margin-top: 20px; padding: 15px 40px; background: linear-gradient(135deg,#4ade80,#22d3ee); border: none; border-radius: 15px; color: #0f172a; font-size: 1.1rem; font-weight: 700; cursor: pointer; transition: all 0.3s ease; }
+        .submit-btn:hover { transform: scale(1.05); box-shadow: 0 10px 30px rgba(74,222,128,0.4); }
+        .next-btn { margin-top: 20px; margin-left: 15px; padding: 15px 40px; background: linear-gradient(135deg,#3b82f6,#6366f1); border: none; border-radius: 15px; color: #ffffff; font-size: 1.1rem; font-weight: 700; cursor: pointer; transition: all 0.3s ease; display: none; }
+        .next-btn:hover { transform: scale(1.05); box-shadow: 0 10px 30px rgba(59,130,246,0.4); }
+        .next-btn.visible { display: inline-block; }
+
+        .blocks-container { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; min-height: 60px; padding: 15px; background: rgba(15,23,42,0.5); border-radius: 10px; border: 2px dashed rgba(100,116,139,0.5); }
+        .code-block-item { padding: 12px 20px; background: rgba(74,222,128,0.2); border: 1px solid rgba(74,222,128,0.5); border-radius: 10px; font-family: 'Consolas','Monaco',monospace; cursor: grab; transition: all 0.2s ease; user-select: none; }
+        .code-block-item:hover { background: rgba(74,222,128,0.3); transform: scale(1.05); }
+        .drop-zone { min-height: 150px; padding: 15px; background: rgba(15,23,42,0.8); border: 2px dashed rgba(74,222,128,0.5); border-radius: 10px; display: flex; flex-wrap: wrap; gap: 10px; align-content: flex-start; }
+        .drop-zone-title { color: #475569; font-size: 0.95rem; width: 100%; text-align: center; padding: 20px; }
+
+        .result-screen { text-align: center; padding: 40px 20px; }
+        .result-icon { font-size: 5rem; margin-bottom: 20px; }
+        .result-title { font-size: 2.5rem; font-weight: 800; margin-bottom: 10px; }
+        .result-title.success { color: #4ade80; }
+        .result-title.fail { color: #f87171; }
+        .result-score { font-size: 1.3rem; color: #94a3b8; margin-bottom: 30px; }
+        .result-percentage { font-size: 4rem; font-weight: 800; background: linear-gradient(135deg,#4ade80,#22d3ee); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 20px; }
+        .result-grade { display: inline-block; padding: 15px 30px; border-radius: 15px; font-size: 1.1rem; font-weight: 600; margin-bottom: 30px; }
+        .grade-5 { background: rgba(74,222,128,0.2); color: #4ade80; border: 1px solid rgba(74,222,128,0.5); }
+        .grade-4 { background: rgba(59,130,246,0.2); color: #93c5fd; border: 1px solid rgba(59,130,246,0.5); }
+        .grade-3 { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.5); }
+        .grade-2 { background: rgba(239,68,68,0.2); color: #f87171; border: 1px solid rgba(239,68,68,0.5); }
+        .result-buttons { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
+        .result-btn { padding: 15px 30px; border-radius: 15px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
+        .result-btn.primary { background: linear-gradient(135deg,#4ade80,#22d3ee); border: none; color: #0f172a; }
+        .result-btn.secondary { background: transparent; border: 2px solid rgba(74,222,128,0.5); color: #4ade80; }
+        .result-btn:hover { transform: translateY(-3px); }
+        .hint-penalty-info { font-size: 1rem; color: #f59e0b; margin-top: 10px; }
+
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; justify-content: center; align-items: center; padding: 20px; }
+        .modal-overlay.active { display: flex; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal { background: rgba(30,41,59,0.98); border-radius: 20px; padding: 40px; max-width: 500px; width: 100%; border: 1px solid rgba(74,222,128,0.3); animation: slideUp 0.3s ease; }
+        .modal-wide { max-width: 800px; max-height: 90vh; overflow-y: auto; }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-title { font-size: 1.5rem; font-weight: 700; color: #4ade80; }
+        .modal-close { background: none; border: none; color: #94a3b8; font-size: 1.5rem; cursor: pointer; transition: color 0.3s ease; }
+        .modal-close:hover { color: #ef4444; }
+        .modal-content p { color: #94a3b8; line-height: 1.8; margin-bottom: 15px; }
+        .modal-content strong { color: #e2e8f0; }
+
+        .toast { position: fixed; bottom: 30px; right: 30px; padding: 20px 30px; border-radius: 15px; font-weight: 600; z-index: 1001; animation: slideInRight 0.3s ease; display: none; max-width: 400px; white-space: pre-wrap; font-family: 'Consolas','Monaco',monospace; }
+        .toast.active { display: block; }
+        .toast.success { background: rgba(34,197,94,0.9); color: white; }
+        .toast.error { background: rgba(239,68,68,0.9); color: white; }
+        @keyframes slideInRight { from { transform: translateX(100px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        .correct-answer-display { margin-top: 20px; padding: 20px; background: rgba(34,197,94,0.1); border: 2px solid rgba(34,197,94,0.5); border-radius: 15px; display: none; }
+        .correct-answer-display.visible { display: block; }
+        .correct-answer-display h4 { color: #4ade80; margin-bottom: 10px; }
+        .correct-answer-display pre { background: #1e1e3f; padding: 15px; border-radius: 10px; font-family: 'Consolas','Monaco',monospace; white-space: pre-wrap; color: #e2e8f0; }
+
+        .hint-btn { margin-top: 15px; padding: 10px 25px; background: rgba(245,158,11,0.2); border: 1px solid rgba(245,158,11,0.5); border-radius: 20px; color: #fbbf24; font-size: 0.95rem; cursor: pointer; transition: all 0.3s ease; }
+        .hint-btn:hover { background: rgba(245,158,11,0.3); transform: translateY(-2px); }
+        .hint-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .hint-text { margin-top: 15px; padding: 15px; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); border-radius: 10px; color: #fbbf24; font-size: 1rem; display: none; }
+        .hint-text.visible { display: block; }
+
+        /* ===== AUTH FORMS ===== */
+        .auth-form { display: flex; flex-direction: column; gap: 15px; }
+        .auth-form input {
+            background: rgba(15,23,42,0.8); border: 1px solid rgba(74,222,128,0.3);
+            border-radius: 10px; padding: 14px 18px; color: #e2e8f0; font-size: 1rem;
+        }
+        .auth-form input:focus { outline: none; border-color: #4ade80; }
+        .auth-form input::placeholder { color: #475569; }
+        .auth-submit-btn { padding: 14px; background: linear-gradient(135deg,#4ade80,#22d3ee); border: none; border-radius: 10px; color: #0f172a; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.3s ease; }
+        .auth-submit-btn:hover { transform: scale(1.02); }
+        .auth-toggle { color: #94a3b8; text-align: center; font-size: 0.9rem; }
+        .auth-toggle a { color: #4ade80; cursor: pointer; text-decoration: underline; }
+        .auth-error { color: #f87171; font-size: 0.9rem; text-align: center; padding: 10px; background: rgba(239,68,68,0.1); border-radius: 8px; border: 1px solid rgba(239,68,68,0.3); display: none; }
+        .auth-error.visible { display: block; }
+
+        /* ===== PROFILE / STATS ===== */
+        .profile-header {
+            display: flex; align-items: center; gap: 20px;
+            padding: 25px; background: rgba(15,23,42,0.6); border-radius: 15px;
+            margin-bottom: 25px; border: 1px solid rgba(74,222,128,0.2);
+        }
+        .profile-avatar {
+            width: 70px; height: 70px; border-radius: 50%;
+            background: linear-gradient(135deg,#4ade80,#22d3ee);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; font-weight: 700; color: #0f172a; flex-shrink: 0;
+        }
+        .profile-info h3 { font-size: 1.4rem; color: #e2e8f0; margin-bottom: 5px; }
+        .profile-info p { color: #94a3b8; font-size: 0.9rem; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .stat-card { background: rgba(15,23,42,0.6); border-radius: 12px; padding: 18px; text-align: center; border: 1px solid rgba(74,222,128,0.15); }
+        .stat-value { font-size: 1.8rem; font-weight: 800; background: linear-gradient(135deg,#4ade80,#22d3ee); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .stat-label { font-size: 0.8rem; color: #64748b; margin-top: 4px; }
+
+        .history-title { font-size: 1.1rem; color: #e2e8f0; margin-bottom: 15px; font-weight: 600; }
+        .history-list { display: flex; flex-direction: column; gap: 10px; max-height: 280px; overflow-y: auto; }
+        .history-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 15px; background: rgba(15,23,42,0.5); border-radius: 10px;
+            border: 1px solid rgba(100,116,139,0.2); font-size: 0.9rem;
+        }
+        .history-item .hi-left { display: flex; flex-direction: column; gap: 3px; }
+        .history-item .hi-game { color: #e2e8f0; font-weight: 600; }
+        .history-item .hi-date { color: #64748b; font-size: 0.8rem; }
+        .history-item .hi-score { font-weight: 700; font-size: 1rem; }
+        .history-item .hi-score.good { color: #4ade80; }
+        .history-item .hi-score.ok { color: #f59e0b; }
+        .history-item .hi-score.bad { color: #f87171; }
+        .no-history { color: #475569; text-align: center; padding: 30px; }
+
+        .achievement-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-top: 10px; }
+        .achievement { padding: 12px; background: rgba(15,23,42,0.5); border-radius: 10px; text-align: center; border: 1px solid rgba(100,116,139,0.2); }
+        .achievement.unlocked { border-color: rgba(74,222,128,0.4); background: rgba(74,222,128,0.05); }
+        .achievement .ach-icon { font-size: 1.8rem; margin-bottom: 5px; }
+        .achievement .ach-name { font-size: 0.8rem; color: #94a3b8; }
+        .achievement.unlocked .ach-name { color: #86efac; }
+        .achievement.locked { opacity: 0.35; filter: grayscale(1); }
+
+        .profile-tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .ptab { padding: 8px 20px; border-radius: 20px; border: 1px solid rgba(74,222,128,0.3); background: transparent; color: #94a3b8; cursor: pointer; font-size: 0.9rem; transition: all 0.2s; }
+        .ptab.active { background: rgba(74,222,128,0.15); color: #4ade80; border-color: #4ade80; }
+        .ptab:hover { color: #4ade80; }
+        .ptab-content { display: none; }
+        .ptab-content.active { display: block; }
+
+        .logout-btn { width: 100%; margin-top: 15px; padding: 12px; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); border-radius: 10px; color: #f87171; font-size: 0.95rem; cursor: pointer; transition: all 0.3s; }
+        .logout-btn:hover { background: rgba(239,68,68,0.2); }
+
+        .difficulty-badge {
+            display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 0.75rem; font-weight: 600; margin-left: 6px;
+        }
+        .badge-easy { background: rgba(34,197,94,0.2); color: #86efac; }
+        .badge-medium { background: rgba(245,158,11,0.2); color: #fbbf24; }
+        .badge-hard { background: rgba(239,68,68,0.2); color: #fca5a5; }
+
+        /* scrollbar */
+        .history-list::-webkit-scrollbar { width: 5px; }
+        .history-list::-webkit-scrollbar-track { background: rgba(15,23,42,0.3); border-radius: 5px; }
+        .history-list::-webkit-scrollbar-thumb { background: rgba(74,222,128,0.3); border-radius: 5px; }
+
+        @media (max-width: 768px) {
+            .container { padding: 15px; }
+            header { padding: 20px 15px 30px; }
+            .logo { font-size: 2.2rem; }
+            .tagline { font-size: 1rem; }
+            .header-buttons { position: static; justify-content: center; margin-top: 15px; flex-wrap: wrap; }
+            .difficulty-section { margin: 25px 0; }
+            .diff-btn { padding: 12px 25px; font-size: 0.95rem; }
+            .diff-btn.active { transform: scale(1.05); }
+            .games-grid { grid-template-columns: 1fr; gap: 20px; padding: 20px 0; }
+            .game-card { padding: 20px; }
+            .game-screen { padding: 20px; }
+            .modal { padding: 25px 20px; max-height: 90vh; overflow-y: auto; }
+            .toast { left: 15px; right: 15px; bottom: 20px; max-width: none; padding: 15px 20px; }
+            .circle-1 { width: 150px; height: 150px; }
+            .circle-2 { width: 100px; height: 100px; }
+            .circle-3 { width: 120px; height: 120px; }
+        }
+    </style>
+</head>
+<body>
+<div class="background">
+    <div class="grid-pattern"></div>
+    <div class="floating-circle circle-1"></div>
+    <div class="floating-circle circle-2"></div>
+    <div class="floating-circle circle-3"></div>
+</div>
+
+<div class="container">
+    <header>
+        <div class="header-buttons" id="headerButtons">
+            <button class="about-btn" onclick="showAbout()">О проекте</button>
+            <button class="auth-btn" id="loginBtnHeader" onclick="showAuth('login')">Войти</button>
+        </div>
+        <h1 class="logo">PySchool</h1>
+        <p class="tagline">Изучай Python играя!</p>
+    </header>
+
+    <section class="difficulty-section">
+        <h2 class="difficulty-title">Выбери уровень сложности</h2>
+        <div class="difficulty-buttons">
+            <button class="diff-btn easy active" onclick="setDifficulty('easy')">Легкий</button>
+            <button class="diff-btn medium" onclick="setDifficulty('medium')">Средний</button>
+            <button class="diff-btn hard" onclick="setDifficulty('hard')">Сложный</button>
+        </div>
+    </section>
+
+    <div class="games-grid" id="gamesGrid">
+        <div class="game-card" onclick="startGame('guess')">
+            <div class="game-icon">&#129415;</div>
+            <h3 class="game-title">Угадай вывод</h3>
+            <p class="game-description">Проанализируй код на Python и определи, что он выведет на экран</p>
+            <button class="play-btn">Играть</button>
+        </div>
+        <div class="game-card" onclick="startGame('fix')">
+            <div class="game-icon">&#128027;</div>
+            <h3 class="game-title">Исправь баг</h3>
+            <p class="game-description">Найди и исправь ошибку в коде, чтобы программа работала правильно</p>
+            <button class="play-btn">Играть</button>
+        </div>
+        <div class="game-card" onclick="startGame('build')">
+            <div class="game-icon">&#129513;</div>
+            <h3 class="game-title">Собери код</h3>
+            <p class="game-description">Расставь строки кода в правильном порядке</p>
+            <button class="play-btn">Играть</button>
+        </div>
+    </div>
+
+    <!-- GUESS GAME -->
+    <div class="game-screen" id="guessGame">
+        <div class="game-header">
+            <div class="game-info">
+                <div class="timer" id="guessTimer">05:00</div>
+                <div class="score" id="guessScore">Очки: 0</div>
+                <div class="progress" id="guessProgress">1/7</div>
+            </div>
+            <button class="close-btn" onclick="closeGame('guess')">Закрыть</button>
+        </div>
+        <div class="question-container">
+            <p class="question-text">Что выведет этот код?</p>
+            <pre class="code-block" id="guessCode"></pre>
+        </div>
+        <div class="answers-grid" id="guessAnswers"></div>
+        <div class="correct-answer-display" id="guessCorrectAnswer">
+            <h4>Правильный ответ:</h4>
+            <pre id="guessCorrectCode"></pre>
+        </div>
+        <button class="next-btn" id="guessNextBtn" onclick="goToNextGuessQuestion()">Далее</button>
+    </div>
+
+    <!-- FIX GAME -->
+    <div class="game-screen" id="fixGame">
+        <div class="game-header">
+            <div class="game-info">
+                <div class="timer" id="fixTimer">05:00</div>
+                <div class="score" id="fixScore">Очки: 0</div>
+                <div class="progress" id="fixProgress">1/7</div>
+            </div>
+            <button class="close-btn" onclick="closeGame('fix')">Закрыть</button>
+        </div>
+        <div class="question-container">
+            <p class="question-text" id="fixQuestion">Исправь ошибку в коде:</p>
+            <p class="question-text" style="font-size:1rem;color:#94a3b8;" id="fixHint"></p>
+            <button class="hint-btn" id="fixHintBtn" onclick="showFixHint()" style="display:none;">Показать подсказку (-0.5 балла)</button>
+            <p class="hint-text" id="fixHintText"></p>
+        </div>
+        <textarea class="code-input" id="fixInput"></textarea>
+        <button class="submit-btn" id="fixSubmitBtn" onclick="checkFixAnswer()">Проверить</button>
+        <button class="next-btn" id="fixNextBtn" onclick="goToNextFixQuestion()">Далее</button>
+        <div class="correct-answer-display" id="fixCorrectAnswer">
+            <h4>Правильный код:</h4>
+            <pre id="fixCorrectCode"></pre>
+        </div>
+    </div>
+
+    <!-- BUILD GAME -->
+    <div class="game-screen" id="buildGame">
+        <div class="game-header">
+            <div class="game-info">
+                <div class="timer" id="buildTimer">05:00</div>
+                <div class="score" id="buildScore">Очки: 0</div>
+                <div class="progress" id="buildProgress">1/7</div>
+            </div>
+            <button class="close-btn" onclick="closeGame('build')">Закрыть</button>
+        </div>
+        <div class="question-container">
+            <p class="question-text" id="buildQuestion">Собери код в правильном порядке:</p>
+        </div>
+        <p style="color:#94a3b8;margin-bottom:10px;">Доступные блоки (нажми, чтобы добавить):</p>
+        <div class="blocks-container" id="availableBlocks"></div>
+        <p style="color:#94a3b8;margin-bottom:10px;">Твой код (нажми, чтобы убрать):</p>
+        <div class="drop-zone" id="dropZone">
+            <p class="drop-zone-title" id="dropPlaceholder">Нажимай на блоки выше, чтобы собрать код</p>
+        </div>
+        <button class="submit-btn" id="buildSubmitBtn" onclick="checkBuildAnswer()">Проверить</button>
+        <button class="next-btn" id="buildNextBtn" onclick="goToNextBuildQuestion()">Далее</button>
+        <div class="correct-answer-display" id="buildCorrectAnswer">
+            <h4>Правильный порядок:</h4>
+            <pre id="buildCorrectCode"></pre>
+        </div>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div class="game-screen" id="resultScreen">
+        <div class="result-screen">
+            <div class="result-icon" id="resultIcon"></div>
+            <h2 class="result-title" id="resultTitle"></h2>
+            <p class="result-score" id="resultScore"></p>
+            <p class="hint-penalty-info" id="hintPenaltyInfo" style="display:none;"></p>
+            <div class="result-percentage" id="resultPercentage"></div>
+            <div class="result-grade" id="resultGrade"></div>
+            <div class="result-buttons">
+                <button class="result-btn primary" onclick="restartGame()">Играть снова</button>
+                <button class="result-btn secondary" onclick="goToMenu()">В меню</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ABOUT MODAL -->
+<div class="modal-overlay" id="aboutModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 class="modal-title">О проекте PySchool</h3>
+            <button class="modal-close" onclick="hideAbout()">&times;</button>
+        </div>
+        <div class="modal-content">
+            <p><strong>PySchool</strong> — интерактивная платформа для изучения Python в школе через увлекательные игры.</p>
+            <p><strong>3 типа игр:</strong></p>
+            <p>&#129415; <strong>Угадай вывод</strong> — определи результат выполнения кода</p>
+            <p>&#128027; <strong>Исправь баг</strong> — найди и исправь ошибку</p>
+            <p>&#129513; <strong>Собери код</strong> — расставь строки в правильном порядке</p>
+            <p><strong>3 уровня сложности:</strong> Легкий, Средний, Сложный</p>
+            <p>Каждая игра содержит 7 случайных заданий из большой базы. Время на игру: 5 минут.</p>
+            <p><strong>Технологии:</strong> Python (Flask), React, Tailwind CSS, PostgreSQL</p>
+            <p><strong>Примечание:</strong> Подсказки скрыты по умолчанию. Их использование снижает итоговый балл на 0.5 за каждую.</p>
+        </div>
+    </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="authModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 class="modal-title" id="authModalTitle">Вход</h3>
+            <button class="modal-close" onclick="hideAuth()">&times;</button>
+        </div>
+        <div id="loginForm">
+            <div class="auth-form">
+                <div class="auth-error" id="loginError"></div>
+                <input type="text" id="loginUsername" placeholder="Имя пользователя" />
+                <input type="password" id="loginPassword" placeholder="Пароль" />
+                <button class="auth-submit-btn" onclick="doLogin()">Войти</button>
+                <div class="auth-toggle">Нет аккаунта? <a onclick="switchToRegister()">Зарегистрироваться</a></div>
+            </div>
+        </div>
+        <div id="registerForm" style="display:none;">
+            <div class="auth-form">
+                <div class="auth-error" id="registerError"></div>
+                <input type="text" id="regUsername" placeholder="Имя пользователя (мин. 3 символа)" />
+                <input type="text" id="regDisplayName" placeholder="Отображаемое имя" />
+                <input type="password" id="regPassword" placeholder="Пароль (мин. 6 символов)" />
+                <input type="password" id="regPassword2" placeholder="Повторите пароль" />
+                <button class="auth-submit-btn" onclick="doRegister()">Зарегистрироваться</button>
+                <div class="auth-toggle">Уже есть аккаунт? <a onclick="switchToLogin()">Войти</a></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="modal-overlay" id="profileModal">
+    <div class="modal modal-wide">
+        <div class="modal-header">
+            <h3 class="modal-title">Личный кабинет</h3>
+            <button class="modal-close" onclick="hideProfile()">&times;</button>
+        </div>
+        <div id="profileContent"></div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// =================== QUESTION BANK ===================
+const gameData = {
+    guess: {
+        easy: [
+            { code: 'print(2 + 3)', answers: ['5', '23', '2 + 3', 'Ошибка'], correct: 0 },
+            { code: 'x = 10\nprint(x)', answers: ['10', 'x', '0', 'Ошибка'], correct: 0 },
+            { code: 'print("Привет")', answers: ['Привет', '"Привет"', 'print', 'Ошибка'], correct: 0 },
+            { code: 'a = 5\nb = 2\nprint(a + b)', answers: ['7', '52', '5 + 2', 'Ошибка'], correct: 0 },
+            { code: 'print(10 - 3)', answers: ['7', '13', '10 - 3', 'Ошибка'], correct: 0 },
+            { code: 'x = "Hello"\nprint(x)', answers: ['Hello', 'x', '"Hello"', 'Ошибка'], correct: 0 },
+            { code: 'print(2 * 4)', answers: ['8', '24', '2 * 4', 'Ошибка'], correct: 0 },
+            { code: 'a = 3\nprint(a * 2)', answers: ['6', '32', 'a * 2', 'Ошибка'], correct: 0 },
+            { code: 'print(15 - 5)', answers: ['10', '155', '15 - 5', 'Ошибка'], correct: 0 },
+            { code: 'x = 7\nprint(x + 3)', answers: ['10', '73', 'x + 3', 'Ошибка'], correct: 0 },
+            { code: 'print(100 // 10)', answers: ['10', '10.0', '100', 'Ошибка'], correct: 0 },
+            { code: 'x = True\nprint(x)', answers: ['True', 'true', '1', 'Ошибка'], correct: 0 },
+            { code: 'print(type(5))', answers: ["<class 'int'>", "<class 'str'>", '5', 'Ошибка'], correct: 0 },
+            { code: 'print(5 > 3)', answers: ['True', 'False', '5', 'Ошибка'], correct: 0 },
+            { code: 'x = 4\ny = 4\nprint(x == y)', answers: ['True', 'False', '4', 'Ошибка'], correct: 0 },
+            { code: 'print(abs(-7))', answers: ['7', '-7', '0', 'Ошибка'], correct: 0 },
+            { code: 'print(max(1, 2, 3))', answers: ['3', '1', '2', 'Ошибка'], correct: 0 },
+            { code: 'print(min(5, 3, 8))', answers: ['3', '5', '8', 'Ошибка'], correct: 0 },
+            { code: 'x = 9\nprint(x % 2)', answers: ['1', '0', '9', 'Ошибка'], correct: 0 },
+            { code: 'print(round(3.7))', answers: ['4', '3', '3.7', 'Ошибка'], correct: 0 }
+        ],
+        medium: [
+            { code: 'x = [1, 2, 3]\nprint(x[0])', answers: ['1', '2', '3', 'Ошибка'], correct: 0 },
+            { code: 'x = 5\ny = 3\nprint(x * y)', answers: ['15', '53', '8', 'Ошибка'], correct: 0 },
+            { code: 'name = "Python"\nprint(len(name))', answers: ['6', '5', 'Python', 'Ошибка'], correct: 0 },
+            { code: 'print("A" + "B")', answers: ['AB', 'A + B', 'A B', 'Ошибка'], correct: 0 },
+            { code: 'x = 10\nprint(x > 5)', answers: ['True', 'False', '10', 'Ошибка'], correct: 0 },
+            { code: 'print(3 ** 2)', answers: ['9', '6', '32', 'Ошибка'], correct: 0 },
+            { code: 'x = [1, 2, 3]\nprint(len(x))', answers: ['3', '6', '1', 'Ошибка'], correct: 0 },
+            { code: 'a = "abc"\nprint(a[1])', answers: ['b', 'a', 'c', 'Ошибка'], correct: 0 },
+            { code: 'print(10 // 3)', answers: ['3', '3.33', '1', 'Ошибка'], correct: 0 },
+            { code: 'x = 8\nprint(x % 3)', answers: ['2', '8', '3', 'Ошибка'], correct: 0 },
+            { code: 'x = [1,2,3]\nx.append(4)\nprint(x[-1])', answers: ['4', '3', '1', 'Ошибка'], correct: 0 },
+            { code: 'print("hello".upper())', answers: ['HELLO', 'Hello', 'hello', 'Ошибка'], correct: 0 },
+            { code: 's = "py py"\nprint(s.count("py"))', answers: ['2', '1', '4', 'Ошибка'], correct: 0 },
+            { code: 'print(bool(0))', answers: ['False', 'True', '0', 'Ошибка'], correct: 0 },
+            { code: 'print(bool("hello"))', answers: ['True', 'False', 'hello', 'Ошибка'], correct: 0 },
+            { code: 'x = (1, 2, 3)\nprint(x[2])', answers: ['3', '1', '2', 'Ошибка'], correct: 0 },
+            { code: 'd = {"a": 10}\nprint(d["a"])', answers: ['10', 'a', '"a"', 'Ошибка'], correct: 0 },
+            { code: 'print(" hello ".strip())', answers: ['hello', ' hello ', 'hello ', 'Ошибка'], correct: 0 },
+            { code: 'print(list(range(4)))', answers: ['[0, 1, 2, 3]', '[1, 2, 3, 4]', '[0, 1, 2, 3, 4]', 'Ошибка'], correct: 0 },
+            { code: 'print(2 in [1, 2, 3])', answers: ['True', 'False', '2', 'Ошибка'], correct: 0 }
+        ],
+        hard: [
+            { code: 'x = [1, 2, 3]\nprint(x[-1])', answers: ['3', '1', '-1', 'Ошибка'], correct: 0 },
+            { code: 'x = "hello"\nprint(x.upper())', answers: ['HELLO', 'Hello', 'hello', 'Ошибка'], correct: 0 },
+            { code: 'x = [1,2,3]\nx.append(4)\nprint(len(x))', answers: ['4', '3', '10', 'Ошибка'], correct: 0 },
+            { code: 'print(list(range(3)))', answers: ['[0, 1, 2]', '[1, 2, 3]', '[0, 1, 2, 3]', 'Ошибка'], correct: 0 },
+            { code: 'x = {"a": 1}\nprint(x["a"])', answers: ['1', 'a', '{"a": 1}', 'Ошибка'], correct: 0 },
+            { code: 'x = "Python"\nprint(x[0:2])', answers: ['Py', 'Pyt', 'P', 'Ошибка'], correct: 0 },
+            { code: 'x = [3, 1, 2]\nprint(sorted(x))', answers: ['[1, 2, 3]', '[3, 2, 1]', '[3, 1, 2]', 'Ошибка'], correct: 0 },
+            { code: 'x = 5\ny = 2\nprint(x // y)', answers: ['2', '2.5', '3', 'Ошибка'], correct: 0 },
+            { code: 'print("ha" * 3)', answers: ['hahaha', 'ha3', '3ha', 'Ошибка'], correct: 0 },
+            { code: 'x = [1, 2, 3]\nprint(sum(x))', answers: ['6', '123', '3', 'Ошибка'], correct: 0 },
+            { code: 'print([x**2 for x in range(3)])', answers: ['[0, 1, 4]', '[1, 4, 9]', '[0, 1, 2]', 'Ошибка'], correct: 0 },
+            { code: 'x = {"a":1,"b":2}\nprint(len(x))', answers: ['2', '1', '3', 'Ошибка'], correct: 0 },
+            { code: 'def f(n): return n*2\nprint(f(4))', answers: ['8', '4', '2', 'Ошибка'], correct: 0 },
+            { code: 'x = [1,2,3]\nprint(x[::-1])', answers: ['[3, 2, 1]', '[1, 2, 3]', '[3, 1, 2]', 'Ошибка'], correct: 0 },
+            { code: 'a = [1,2]\nb = [3,4]\nprint(a + b)', answers: ['[1, 2, 3, 4]', '[4, 6]', '[1,2][3,4]', 'Ошибка'], correct: 0 },
+            { code: 'print(type([1,2,3]))', answers: ["<class 'list'>", "<class 'tuple'>", "<class 'dict'>", 'Ошибка'], correct: 0 },
+            { code: 's = "hello world"\nprint(s.split())', answers: ["['hello', 'world']", "['hello world']", "hello world", 'Ошибка'], correct: 0 },
+            { code: 'x = {1, 2, 2, 3}\nprint(len(x))', answers: ['3', '4', '2', 'Ошибка'], correct: 0 },
+            { code: 'f = lambda x: x+10\nprint(f(5))', answers: ['15', '10', '5', 'Ошибка'], correct: 0 },
+            { code: 'print(any([False, False, True]))', answers: ['True', 'False', 'None', 'Ошибка'], correct: 0 }
+        ]
+    },
+    fix: {
+        easy: [
+            { buggy: 'print("Hello World)', correct: 'print("Hello World")', hint: 'Проверь кавычки в конце' },
+            { buggy: 'x = 5\nprint(X)', correct: 'x = 5\nprint(x)', hint: 'Переменная x с маленькой буквы' },
+            { buggy: 'Print("Hi")', correct: 'print("Hi")', hint: 'print пишется с маленькой буквы' },
+            { buggy: 'x = 10\nprintt(x)', correct: 'x = 10\nprint(x)', hint: 'Опечатка в слове print' },
+            { buggy: 'print(5 + )', correct: 'print(5 + 3)', hint: 'Не хватает числа после +' },
+            { buggy: 'x = "Hello\nprint(x)', correct: 'x = "Hello"\nprint(x)', hint: 'Не закрыта кавычка у строки' },
+            { buggy: 'print("Привет)', correct: 'print("Привет")', hint: 'Не хватает кавычки в конце' },
+            { buggy: 'x = 5\ny = 3\nprint(x + Y)', correct: 'x = 5\ny = 3\nprint(x + y)', hint: 'Переменная y с маленькой буквы' },
+            { buggy: 'primt("Test")', correct: 'print("Test")', hint: 'Опечатка: primt вместо print' },
+            { buggy: 'x 5\nprint(x)', correct: 'x = 5\nprint(x)', hint: 'Не хватает знака = для присваивания' },
+            { buggy: 'print("Hello" + 5)', correct: 'print("Hello" + str(5))', hint: 'Нельзя складывать строку и число, используй str()' },
+            { buggy: 'nane = "Вася"\nprint(name)', correct: 'name = "Вася"\nprint(name)', hint: 'Опечатка в имени переменной: nane вместо name' },
+            { buggy: 'print(10 / 0)', correct: 'print(10 / 2)', hint: 'Деление на ноль вызовет ошибку' },
+            { buggy: 'x = [1, 2, 3\nprint(x[0])', correct: 'x = [1, 2, 3]\nprint(x[0])', hint: 'Не закрыта квадратная скобка списка' },
+            { buggy: 'pront(2 + 2)', correct: 'print(2 + 2)', hint: 'Опечатка: pront вместо print' }
+        ],
+        medium: [
+            { buggy: 'for i in range(5)\n    print(i)', correct: 'for i in range(5):\n    print(i)', hint: 'После range(5) нужно двоеточие' },
+            { buggy: 'if x == 5\n    print("да")', correct: 'if x == 5:\n    print("да")', hint: 'После условия нужно двоеточие' },
+            { buggy: 'x = [1, 2, 3]\nprint(x[3])', correct: 'x = [1, 2, 3]\nprint(x[2])', hint: 'Индексы начинаются с 0' },
+            { buggy: 'def hello()\n    print("Hi")', correct: 'def hello():\n    print("Hi")', hint: 'После def hello() нужно двоеточие' },
+            { buggy: 'if x = 5:\n    print("да")', correct: 'if x == 5:\n    print("да")', hint: 'Для сравнения используй ==' },
+            { buggy: 'x = [1, 2, 3\nprint(x)', correct: 'x = [1, 2, 3]\nprint(x)', hint: 'Не закрыта квадратная скобка' },
+            { buggy: 'x = input("Число: ")\nprint(x + 1)', correct: 'x = int(input("Число: "))\nprint(x + 1)', hint: 'input возвращает строку, нужен int()' },
+            { buggy: 'x == 10\nprint(x)', correct: 'x = 10\nprint(x)', hint: '== это сравнение, для присваивания используй =' },
+            { buggy: 'while x < 5\n    print(x)', correct: 'while x < 5:\n    print(x)', hint: 'После условия while нужно двоеточие' },
+            { buggy: 'x = {"a": 1, "b": 2\nprint(x)', correct: 'x = {"a": 1, "b": 2}\nprint(x)', hint: 'Не закрыта фигурная скобка' },
+            { buggy: 'print(len(123))', correct: 'print(len("123"))', hint: 'len() работает со строками и списками, не числами' },
+            { buggy: 'x = [1,2,3]\nprint(x.length)', correct: 'x = [1,2,3]\nprint(len(x))', hint: 'Для длины списка используй len(), не .length' },
+            { buggy: 'for i in range(1, 5, -1):\n    print(i)', correct: 'for i in range(5, 1, -1):\n    print(i)', hint: 'Для убывания начало должно быть больше конца' },
+            { buggy: 'x = [1, 2, 3]\nx.add(4)\nprint(x)', correct: 'x = [1, 2, 3]\nx.append(4)\nprint(x)', hint: 'У списка метод append, не add' },
+            { buggy: 'name = input()\nif name = "Вася":\n    print("Привет")', correct: 'name = input()\nif name == "Вася":\n    print("Привет")', hint: 'В условии if нужно == для сравнения, не =' }
+        ],
+        hard: [
+            { buggy: 'def greet(name)\n    return "Hi " + name', correct: 'def greet(name):\n    return "Hi " + name', hint: 'После параметров функции нужно двоеточие' },
+            { buggy: 'x = [1, 2, 3]\nprint(x.add(4))', correct: 'x = [1, 2, 3]\nx.append(4)\nprint(x)', hint: 'У списка метод append, не add' },
+            { buggy: 'class Dog\n    def bark(self):\n        print("Гав")', correct: 'class Dog:\n    def bark(self):\n        print("Гав")', hint: 'После имени класса нужно двоеточие' },
+            { buggy: 'x = [i for i in range(5) i > 2]', correct: 'x = [i for i in range(5) if i > 2]', hint: 'Пропущено ключевое слово if' },
+            { buggy: 'try:\n    x = 1/0\nexcept\n    print("Ошибка")', correct: 'try:\n    x = 1/0\nexcept:\n    print("Ошибка")', hint: 'После except нужно двоеточие' },
+            { buggy: 'x = {"a" 1, "b": 2}\nprint(x)', correct: 'x = {"a": 1, "b": 2}\nprint(x)', hint: 'Между ключом и значением нужно двоеточие' },
+            { buggy: 'def sum(a, b)\n    return a + b', correct: 'def sum(a, b):\n    return a + b', hint: 'После параметров функции нужно двоеточие' },
+            { buggy: 'x = lamda a: a + 1\nprint(x(5))', correct: 'x = lambda a: a + 1\nprint(x(5))', hint: 'Опечатка: lamda вместо lambda' },
+            { buggy: 'x = [1, 2, 3]\nfor i in x\n    print(i)', correct: 'x = [1, 2, 3]\nfor i in x:\n    print(i)', hint: 'После for ... in x нужно двоеточие' },
+            { buggy: 'x = 5\nif x > 3\n    print("больше")', correct: 'x = 5\nif x > 3:\n    print("больше")', hint: 'После условия if нужно двоеточие' },
+            { buggy: 'class Animal:\n    def __init__(self, name)\n        self.name = name', correct: 'class Animal:\n    def __init__(self, name):\n        self.name = name', hint: 'После параметров __init__ нужно двоеточие' },
+            { buggy: 'with open("f.txt", "r") as f\n    data = f.read()', correct: 'with open("f.txt", "r") as f:\n    data = f.read()', hint: 'После with ... as f нужно двоеточие' },
+            { buggy: 'def factorial(n):\n    if n == 0\n        return 1\n    return n * factorial(n-1)', correct: 'def factorial(n):\n    if n == 0:\n        return 1\n    return n * factorial(n-1)', hint: 'После условия if нужно двоеточие' },
+            { buggy: 'x = {1, 2, 3}\nx.add(4)\nprint(5 in x)', correct: 'x = {1, 2, 3}\nx.add(4)\nprint(4 in x)', hint: 'Мы добавили 4, а ищем 5 — исправь на 4' },
+            { buggy: 'nums = [3, 1, 4, 1, 5]\nprint(nums.sort())', correct: 'nums = [3, 1, 4, 1, 5]\nnums.sort()\nprint(nums)', hint: '.sort() изменяет список на месте и возвращает None' }
+        ]
+    },
+    build: {
+        easy: [
+            { task: 'Выведи "Привет"', blocks: ['print("Привет")'], correct: ['print("Привет")'] },
+            { task: 'Создай x = 5 и выведи', blocks: ['x = 5', 'print(x)'], correct: ['x = 5', 'print(x)'] },
+            { task: 'Выведи сумму 2 + 3', blocks: ['print(2 + 3)'], correct: ['print(2 + 3)'] },
+            { task: 'Создай a = 10 и выведи', blocks: ['a = 10', 'print(a)'], correct: ['a = 10', 'print(a)'] },
+            { task: 'Выведи 4 * 5', blocks: ['print(4 * 5)'], correct: ['print(4 * 5)'] },
+            { task: 'Создай name = "Аня" и выведи', blocks: ['name = "Аня"', 'print(name)'], correct: ['name = "Аня"', 'print(name)'] },
+            { task: 'Выведи 10 - 7', blocks: ['print(10 - 7)'], correct: ['print(10 - 7)'] },
+            { task: 'Создай y = 3, умножь на 2 и выведи', blocks: ['y = 3', 'print(y * 2)'], correct: ['y = 3', 'print(y * 2)'] },
+            { task: 'Выведи "Hello World"', blocks: ['print("Hello World")'], correct: ['print("Hello World")'] },
+            { task: 'Создай x = 2 и y = 3, выведи сумму', blocks: ['x = 2', 'y = 3', 'print(x + y)'], correct: ['x = 2', 'y = 3', 'print(x + y)'] },
+            { task: 'Выведи длину строки "Python"', blocks: ['s = "Python"', 'print(len(s))'], correct: ['s = "Python"', 'print(len(s))'] },
+            { task: 'Создай список и выведи', blocks: ['x = [1, 2, 3]', 'print(x)'], correct: ['x = [1, 2, 3]', 'print(x)'] },
+            { task: 'Выведи максимум из 3 и 7', blocks: ['print(max(3, 7))'], correct: ['print(max(3, 7))'] },
+            { task: 'Создай True и выведи тип', blocks: ['x = True', 'print(type(x))'], correct: ['x = True', 'print(type(x))'] },
+            { task: 'Выведи абсолютное значение -5', blocks: ['print(abs(-5))'], correct: ['print(abs(-5))'] }
+        ],
+        medium: [
+            { task: 'Выведи числа от 0 до 2', blocks: ['for i in range(3):', '    print(i)'], correct: ['for i in range(3):', '    print(i)'] },
+            { task: 'Проверь: если 5 > 3, выведи "да"', blocks: ['if 5 > 3:', '    print("да")'], correct: ['if 5 > 3:', '    print("да")'] },
+            { task: 'Создай список [1, 2, 3] и выведи его длину', blocks: ['x = [1, 2, 3]', 'print(len(x))'], correct: ['x = [1, 2, 3]', 'print(len(x))'] },
+            { task: 'Создай функцию, которая выводит "Привет"', blocks: ['def hello():', '    print("Привет")', 'hello()'], correct: ['def hello():', '    print("Привет")', 'hello()'] },
+            { task: 'Добавь 4 в список [1, 2, 3] и выведи', blocks: ['x = [1, 2, 3]', 'x.append(4)', 'print(x)'], correct: ['x = [1, 2, 3]', 'x.append(4)', 'print(x)'] },
+            { task: 'Выведи "Чётное" если x=4 чётное', blocks: ['x = 4', 'if x % 2 == 0:', '    print("Чётное")'], correct: ['x = 4', 'if x % 2 == 0:', '    print("Чётное")'] },
+            { task: 'Создай словарь и выведи значение', blocks: ['d = {"a": 1}', 'print(d["a"])'], correct: ['d = {"a": 1}', 'print(d["a"])'] },
+            { task: 'Посчитай сумму списка [1, 2, 3]', blocks: ['x = [1, 2, 3]', 'print(sum(x))'], correct: ['x = [1, 2, 3]', 'print(sum(x))'] },
+            { task: 'Выведи первый элемент списка', blocks: ['x = [10, 20, 30]', 'print(x[0])'], correct: ['x = [10, 20, 30]', 'print(x[0])'] },
+            { task: 'Переверни строку "abc"', blocks: ['s = "abc"', 'print(s[::-1])'], correct: ['s = "abc"', 'print(s[::-1])'] },
+            { task: 'Счётчик while: выведи 0, 1, 2', blocks: ['i = 0', 'while i < 3:', '    print(i)', '    i += 1'], correct: ['i = 0', 'while i < 3:', '    print(i)', '    i += 1'] },
+            { task: 'Преобразуй строку "5" в число и выведи', blocks: ['s = "5"', 'n = int(s)', 'print(n + 1)'], correct: ['s = "5"', 'n = int(s)', 'print(n + 1)'] },
+            { task: 'Выведи ключи словаря', blocks: ['d = {"x": 1, "y": 2}', 'print(list(d.keys()))'], correct: ['d = {"x": 1, "y": 2}', 'print(list(d.keys()))'] },
+            { task: 'Выведи строку заглавными буквами', blocks: ['s = "hello"', 'print(s.upper())'], correct: ['s = "hello"', 'print(s.upper())'] },
+            { task: 'Найди максимум в списке', blocks: ['nums = [3, 7, 1]', 'print(max(nums))'], correct: ['nums = [3, 7, 1]', 'print(max(nums))'] }
+        ],
+        hard: [
+            { task: 'Создай функцию удвоения числа', blocks: ['def double(x):', '    return x * 2', 'print(double(5))'], correct: ['def double(x):', '    return x * 2', 'print(double(5))'] },
+            { task: 'Выведи чётные числа от 0 до 8', blocks: ['for i in range(0, 10, 2):', '    print(i)'], correct: ['for i in range(0, 10, 2):', '    print(i)'] },
+            { task: 'Найди максимум в списке', blocks: ['nums = [3, 1, 5, 2]', 'print(max(nums))'], correct: ['nums = [3, 1, 5, 2]', 'print(max(nums))'] },
+            { task: 'Создай список квадратов от 0 до 3', blocks: ['squares = [i**2 for i in range(4)]', 'print(squares)'], correct: ['squares = [i**2 for i in range(4)]', 'print(squares)'] },
+            { task: 'Раздели строку по пробелам', blocks: ['s = "a b c"', 'words = s.split()', 'print(words)'], correct: ['s = "a b c"', 'words = s.split()', 'print(words)'] },
+            { task: 'Поменяй a и b местами', blocks: ['a = 1', 'b = 2', 'a, b = b, a', 'print(a, b)'], correct: ['a = 1', 'b = 2', 'a, b = b, a', 'print(a, b)'] },
+            { task: 'Создай класс с методом', blocks: ['class Cat:', '    def meow(self):', '        print("Мяу")', 'c = Cat()', 'c.meow()'], correct: ['class Cat:', '    def meow(self):', '        print("Мяу")', 'c = Cat()', 'c.meow()'] },
+            { task: 'Используй try-except', blocks: ['try:', '    x = 1 / 0', 'except:', '    print("Ошибка")'], correct: ['try:', '    x = 1 / 0', 'except:', '    print("Ошибка")'] },
+            { task: 'Создай lambda функцию сложения', blocks: ['add = lambda a, b: a + b', 'print(add(2, 3))'], correct: ['add = lambda a, b: a + b', 'print(add(2, 3))'] },
+            { task: 'Отфильтруй чётные числа', blocks: ['nums = [1, 2, 3, 4]', 'evens = [x for x in nums if x % 2 == 0]', 'print(evens)'], correct: ['nums = [1, 2, 3, 4]', 'evens = [x for x in nums if x % 2 == 0]', 'print(evens)'] },
+            { task: 'Функция с несколькими параметрами', blocks: ['def add(a, b):', '    return a + b', 'result = add(3, 4)', 'print(result)'], correct: ['def add(a, b):', '    return a + b', 'result = add(3, 4)', 'print(result)'] },
+            { task: 'Рекурсивный факториал', blocks: ['def fact(n):', '    if n == 0:', '        return 1', '    return n * fact(n-1)', 'print(fact(4))'], correct: ['def fact(n):', '    if n == 0:', '        return 1', '    return n * fact(n-1)', 'print(fact(4))'] },
+            { task: 'Словарь из двух списков', blocks: ['keys = ["a", "b"]', 'vals = [1, 2]', 'd = dict(zip(keys, vals))', 'print(d)'], correct: ['keys = ["a", "b"]', 'vals = [1, 2]', 'd = dict(zip(keys, vals))', 'print(d)'] },
+            { task: 'Генератор чисел Фибоначчи', blocks: ['a, b = 0, 1', 'for _ in range(5):', '    print(a)', '    a, b = b, a + b'], correct: ['a, b = 0, 1', 'for _ in range(5):', '    print(a)', '    a, b = b, a + b'] },
+            { task: 'Декоратор-обёртка', blocks: ['def wrap(f):', '    def inner():', '        print("before")', '        f()', '    return inner', '@wrap', 'def hello():', '    print("hello")', 'hello()'], correct: ['def wrap(f):', '    def inner():', '        print("before")', '        f()', '    return inner', '@wrap', 'def hello():', '    print("hello")', 'hello()'] }
+        ]
+    }
+};
+
+// =================== AUTH SYSTEM (localStorage-based) ===================
+let currentUser = null;
+
+function getUsers() {
+    try { return JSON.parse(localStorage.getItem('pyschool_users') || '{}'); } catch { return {}; }
+}
+function saveUsers(u) { localStorage.setItem('pyschool_users', JSON.stringify(u)); }
+function getUserData(username) {
+    const u = getUsers();
+    return u[username] || null;
+}
+function saveUserData(username, data) {
+    const u = getUsers();
+    u[username] = data;
+    saveUsers(u);
+}
+
+function loadSession() {
+    try {
+        const s = localStorage.getItem('pyschool_session');
+        if (s) { currentUser = JSON.parse(s); updateHeaderUI(); }
+    } catch {}
+}
+
+function showAuth(mode) {
+    document.getElementById('authModal').classList.add('active');
+    if (mode === 'register') switchToRegister(); else switchToLogin();
+}
+function hideAuth() { document.getElementById('authModal').classList.remove('active'); }
+
+function switchToRegister() {
+    document.getElementById('loginForm').style.display = 'none';
+    document.getElementById('registerForm').style.display = 'block';
+    document.getElementById('authModalTitle').textContent = 'Регистрация';
+}
+function switchToLogin() {
+    document.getElementById('registerForm').style.display = 'none';
+    document.getElementById('loginForm').style.display = 'block';
+    document.getElementById('authModalTitle').textContent = 'Вход';
+}
+
+function doLogin() {
+    const username = document.getElementById('loginUsername').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const err = document.getElementById('loginError');
+    err.classList.remove('visible');
+
+    if (!username || !password) { err.textContent = 'Заполни все поля'; err.classList.add('visible'); return; }
+
+    const users = getUsers();
+    if (!users[username]) { err.textContent = 'Пользователь не найден'; err.classList.add('visible'); return; }
+    if (users[username].password !== btoa(password)) { err.textContent = 'Неверный пароль'; err.classList.add('visible'); return; }
+
+    currentUser = { username, displayName: users[username].displayName };
+    localStorage.setItem('pyschool_session', JSON.stringify(currentUser));
+    hideAuth();
+    updateHeaderUI();
+    showToast('Добро пожаловать, ' + currentUser.displayName + '!', 'success', 2500);
+}
+
+function doRegister() {
+    const username = document.getElementById('regUsername').value.trim();
+    const displayName = document.getElementById('regDisplayName').value.trim() || username;
+    const password = document.getElementById('regPassword').value;
+    const password2 = document.getElementById('regPassword2').value;
+    const err = document.getElementById('registerError');
+    err.classList.remove('visible');
+
+    if (!username || !password) { err.textContent = 'Заполни все поля'; err.classList.add('visible'); return; }
+    if (username.length < 3) { err.textContent = 'Имя пользователя минимум 3 символа'; err.classList.add('visible'); return; }
+    if (password.length < 6) { err.textContent = 'Пароль минимум 6 символов'; err.classList.add('visible'); return; }
+    if (password !== password2) { err.textContent = 'Пароли не совпадают'; err.classList.add('visible'); return; }
+
+    const users = getUsers();
+    if (users[username]) { err.textContent = 'Такой пользователь уже существует'; err.classList.add('visible'); return; }
+
+    users[username] = {
+        displayName,
+        password: btoa(password),
+        registeredAt: new Date().toISOString(),
+        history: [],
+        totalGames: 0, totalCorrect: 0, totalQuestions: 0,
+        bestStreak: 0
+    };
+    saveUsers(users);
+
+    currentUser = { username, displayName };
+    localStorage.setItem('pyschool_session', JSON.stringify(currentUser));
+    hideAuth();
+    updateHeaderUI();
+    showToast('Аккаунт создан! Добро пожаловать, ' + displayName + '!', 'success', 2500);
+}
+
+function doLogout() {
+    currentUser = null;
+    localStorage.removeItem('pyschool_session');
+    updateHeaderUI();
+    hideProfile();
+    showToast('Вы вышли из аккаунта', 'success', 2000);
+}
+
+function updateHeaderUI() {
+    const hb = document.getElementById('headerButtons');
+    if (currentUser) {
+        hb.innerHTML = `
+            <button class="about-btn" onclick="showAbout()">О проекте</button>
+            <button class="profile-btn" onclick="showProfile()">👤 ${currentUser.displayName}</button>
+        `;
+    } else {
+        hb.innerHTML = `
+            <button class="about-btn" onclick="showAbout()">О проекте</button>
+            <button class="auth-btn" onclick="showAuth('login')">Войти</button>
+        `;
+    }
+}
+
+// =================== PROFILE / STATS ===================
+function showProfile() {
+    renderProfile();
+    document.getElementById('profileModal').classList.add('active');
+}
+function hideProfile() { document.getElementById('profileModal').classList.remove('active'); }
+
+function renderProfile() {
+    const userData = getUserData(currentUser.username);
+    if (!userData) return;
+
+    const history = userData.history || [];
+    const total = userData.totalGames || 0;
+    const correct = userData.totalCorrect || 0;
+    const questions = userData.totalQuestions || 0;
+    const avgPct = questions > 0 ? Math.round((correct / questions) * 100) : 0;
+
+    // achievements
+    const achievements = [
+        { icon: '🎮', name: 'Первая игра', unlocked: total >= 1 },
+        { icon: '🔥', name: '5 игр', unlocked: total >= 5 },
+        { icon: '⭐', name: '10 игр', unlocked: total >= 10 },
+        { icon: '💯', name: 'Сотня игр', unlocked: total >= 100 },
+        { icon: '🏆', name: 'Отличник', unlocked: history.some(h => h.pct >= 90) },
+        { icon: '🎯', name: 'Точность 80%+', unlocked: avgPct >= 80 },
+        { icon: '🐍', name: 'Мастер Python', unlocked: history.filter(h => h.diff === 'hard').length >= 5 },
+        { icon: '⚡', name: 'Спидран', unlocked: history.some(h => h.timeLeft > 240) },
+        { icon: '🐛', name: 'Охотник на баги', unlocked: history.filter(h => h.game === 'fix').length >= 3 },
+        { icon: '🧩', name: 'Строитель', unlocked: history.filter(h => h.game === 'build').length >= 3 }
+    ];
+
+    const gameNames = { guess: '🦖 Угадай вывод', fix: '🐛 Исправь баг', build: '🧠 Собери код' };
+    const diffNames = { easy: 'Легкий', medium: 'Средний', hard: 'Сложный' };
+
+    document.getElementById('profileContent').innerHTML = `
+        <div class="profile-header">
+            <div class="profile-avatar">${currentUser.displayName[0].toUpperCase()}</div>
+            <div class="profile-info">
+                <h3>${currentUser.displayName}</h3>
+                <p>@${currentUser.username} · зарегистрирован ${new Date(userData.registeredAt).toLocaleDateString('ru-RU')}</p>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-value">${total}</div><div class="stat-label">Игр сыграно</div></div>
+            <div class="stat-card"><div class="stat-value">${correct}</div><div class="stat-label">Правильных ответов</div></div>
+            <div class="stat-card"><div class="stat-value">${avgPct}%</div><div class="stat-label">Средняя точность</div></div>
+            <div class="stat-card"><div class="stat-value">${achievements.filter(a=>a.unlocked).length}</div><div class="stat-label">Достижений</div></div>
+        </div>
+
+        <div class="profile-tabs">
+            <button class="ptab active" onclick="switchTab('history', this)">История</button>
+            <button class="ptab" onclick="switchTab('achievements', this)">Достижения</button>
+        </div>
+
+        <div class="ptab-content active" id="tab-history">
+            <div class="history-title">Последние игры</div>
+            <div class="history-list">
+                ${history.length === 0
+                    ? '<div class="no-history">Ты ещё не сыграл ни одной игры</div>'
+                    : [...history].reverse().slice(0, 30).map(h => `
+                        <div class="history-item">
+                            <div class="hi-left">
+                                <span class="hi-game">${gameNames[h.game] || h.game}
+                                    <span class="difficulty-badge badge-${h.diff}">${diffNames[h.diff]}</span>
+                                </span>
+                                <span class="hi-date">${new Date(h.date).toLocaleString('ru-RU')}</span>
+                            </div>
+                            <span class="hi-score ${h.pct >= 70 ? 'good' : h.pct >= 50 ? 'ok' : 'bad'}">${h.score}/7 · ${h.pct}%</span>
+                        </div>`).join('')
+                }
+            </div>
+        </div>
+
+        <div class="ptab-content" id="tab-achievements">
+            <div class="history-title">Достижения (${achievements.filter(a=>a.unlocked).length}/${achievements.length})</div>
+            <div class="achievement-grid">
+                ${achievements.map(a => `
+                    <div class="achievement ${a.unlocked ? 'unlocked' : 'locked'}">
+                        <div class="ach-icon">${a.icon}</div>
+                        <div class="ach-name">${a.name}</div>
+                    </div>`).join('')}
+            </div>
+        </div>
+
+        <button class="logout-btn" onclick="doLogout()">Выйти из аккаунта</button>
+    `;
+}
+
+function switchTab(tabName, btn) {
+    document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.ptab-content').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + tabName).classList.add('active');
+}
+
+function saveGameResult(game, diff, score, totalQ, pct, timeLeft) {
+    if (!currentUser) return;
+    const userData = getUserData(currentUser.username);
+    if (!userData) return;
+
+    userData.history = userData.history || [];
+    userData.history.push({ game, diff, score, total: totalQ, pct, date: new Date().toISOString(), timeLeft });
+    userData.totalGames = (userData.totalGames || 0) + 1;
+    userData.totalCorrect = (userData.totalCorrect || 0) + score;
+    userData.totalQuestions = (userData.totalQuestions || 0) + totalQ;
+
+    saveUserData(currentUser.username, userData);
+}
+
+// =================== GAME LOGIC ===================
+const CORRECT_ANSWER_DELAY = 2000;
+const WRONG_ANSWER_DELAY = 12000;
+
+let nextTimeout = null;
+let waitingForNext = false;
+let lastAnswerCorrect = false;
+let currentDifficulty = 'easy';
+let currentGame = null;
+let currentQuestionIndex = 0;
+let score = 0;
+let timer = null;
+let timeLeft = 300;
+let questions = [];
+let selectedBlocks = [];
+let hintsUsed = 0;
+let currentHintUsed = false;
+
+function setDifficulty(level) {
+    currentDifficulty = level;
+    document.querySelectorAll('.diff-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelector(`.diff-btn.${level}`).classList.add('active');
+}
+
+function showAbout() { document.getElementById('aboutModal').classList.add('active'); }
+function hideAbout() { document.getElementById('aboutModal').classList.remove('active'); }
+
+function showToast(message, type, duration) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className = `toast active ${type}`;
+    clearTimeout(nextTimeout);
+    setTimeout(() => toast.classList.remove('active'), duration);
+}
+
+function shuffle(array) {
+    const arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+function startGame(game) {
+    currentGame = game;
+    currentQuestionIndex = 0;
+    score = 0;
+    timeLeft = 300;
+    selectedBlocks = [];
+    waitingForNext = false;
+    hintsUsed = 0;
+    currentHintUsed = false;
+
+    document.getElementById('gamesGrid').style.display = 'none';
+    document.querySelector('.difficulty-section').style.display = 'none';
+
+    questions = shuffle(gameData[game][currentDifficulty]).slice(0, 7);
+
+    if (game === 'guess') {
+        document.getElementById('guessGame').classList.add('active');
+        loadGuessQuestion();
+    } else if (game === 'fix') {
+        document.getElementById('fixGame').classList.add('active');
+        loadFixQuestion();
+    } else if (game === 'build') {
+        document.getElementById('buildGame').classList.add('active');
+        loadBuildQuestion();
+    }
+    startTimer(game);
+}
+
+function startTimer(game) {
+    clearInterval(timer);
+    timer = setInterval(() => {
+        timeLeft--;
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        const timeStr = `${minutes.toString().padStart(2,'0')}:${seconds.toString().padStart(2,'0')}`;
+        document.getElementById(`${game}Timer`).textContent = timeStr;
+        if (timeLeft <= 0) { clearInterval(timer); endGame(); }
+    }, 1000);
+}
+
+function showFixHint() {
+    if (currentHintUsed) return;
+    const q = questions[currentQuestionIndex];
+    document.getElementById('fixHintText').textContent = `Подсказка: ${q.hint}`;
+    document.getElementById('fixHintText').classList.add('visible');
+    document.getElementById('fixHintBtn').disabled = true;
+    document.getElementById('fixHintBtn').textContent = 'Подсказка использована';
+    currentHintUsed = true;
+    hintsUsed++;
+}
+
+function loadGuessQuestion() {
+    if (currentQuestionIndex >= questions.length) { endGame(); return; }
+    waitingForNext = false;
+    document.getElementById('guessNextBtn').classList.remove('visible');
+    document.getElementById('guessCorrectAnswer').classList.remove('visible');
+
+    const q = questions[currentQuestionIndex];
+    document.getElementById('guessCode').textContent = q.code;
+    document.getElementById('guessProgress').textContent = `${currentQuestionIndex + 1}/7`;
+    document.getElementById('guessScore').textContent = `Очки: ${score}`;
+
+    const answersContainer = document.getElementById('guessAnswers');
+    answersContainer.innerHTML = '';
+
+    const shuffledAnswers = q.answers.map((ans, idx) => ({ text: ans, isCorrect: idx === q.correct }));
+    shuffle(shuffledAnswers).forEach(ans => {
+        const btn = document.createElement('button');
+        btn.className = 'answer-btn';
+        btn.textContent = ans.text;
+        btn.onclick = () => checkGuessAnswer(btn, ans.isCorrect);
+        answersContainer.appendChild(btn);
+    });
+}
+
+function loadFixQuestion() {
+    if (currentQuestionIndex >= questions.length) { endGame(); return; }
+    waitingForNext = false;
+    currentHintUsed = false;
+    document.getElementById('fixNextBtn').classList.remove('visible');
+    document.getElementById('fixCorrectAnswer').classList.remove('visible');
+    document.getElementById('fixSubmitBtn').style.display = 'inline-block';
+
+    const q = questions[currentQuestionIndex];
+    document.getElementById('fixInput').value = q.buggy;
+    document.getElementById('fixProgress').textContent = `${currentQuestionIndex + 1}/7`;
+    document.getElementById('fixScore').textContent = `Очки: ${score}`;
+
+    const hintBtn = document.getElementById('fixHintBtn');
+    const hintText = document.getElementById('fixHintText');
+    document.getElementById('fixHint').textContent = '';
+    hintBtn.style.display = 'inline-block';
+    hintBtn.disabled = false;
+    hintBtn.textContent = 'Показать подсказку (-0.5 балла)';
+    hintText.classList.remove('visible');
+    hintText.textContent = '';
+}
+
+function loadBuildQuestion() {
+    if (currentQuestionIndex >= questions.length) { endGame(); return; }
+    waitingForNext = false;
+    document.getElementById('buildNextBtn').classList.remove('visible');
+    document.getElementById('buildCorrectAnswer').classList.remove('visible');
+    document.getElementById('buildSubmitBtn').style.display = 'inline-block';
+
+    const q = questions[currentQuestionIndex];
+    document.getElementById('buildQuestion').textContent = q.task;
+    document.getElementById('buildProgress').textContent = `${currentQuestionIndex + 1}/7`;
+    document.getElementById('buildScore').textContent = `Очки: ${score}`;
+
+    selectedBlocks = [];
+    const availableContainer = document.getElementById('availableBlocks');
+    const dropZone = document.getElementById('dropZone');
+
+    availableContainer.innerHTML = '';
+    dropZone.innerHTML = '<p class="drop-zone-title" id="dropPlaceholder">Нажимай на блоки выше, чтобы собрать код</p>';
+
+    shuffle(q.blocks).forEach((block, idx) => {
+        const blockEl = document.createElement('div');
+        blockEl.className = 'code-block-item';
+        blockEl.textContent = block;
+        blockEl.dataset.index = idx;
+        blockEl.onclick = () => addBlock(block, blockEl);
+        availableContainer.appendChild(blockEl);
+    });
+}
+
+function addBlock(text, element) {
+    if (waitingForNext) return;
+    selectedBlocks.push(text);
+    element.style.display = 'none';
+
+    const dropZone = document.getElementById('dropZone');
+    const placeholder = document.getElementById('dropPlaceholder');
+    if (placeholder) placeholder.remove();
+
+    const blockEl = document.createElement('div');
+    blockEl.className = 'code-block-item';
+    blockEl.textContent = text;
+    blockEl.onclick = () => removeBlock(text, blockEl, element);
+    dropZone.appendChild(blockEl);
+}
+
+function removeBlock(text, dropElement, originalElement) {
+    if (waitingForNext) return;
+    selectedBlocks = selectedBlocks.filter(b => b !== text);
+    dropElement.remove();
+    originalElement.style.display = 'block';
+
+    const dropZone = document.getElementById('dropZone');
+    if (selectedBlocks.length === 0) {
+        dropZone.innerHTML = '<p class="drop-zone-title" id="dropPlaceholder">Нажимай на блоки выше, чтобы собрать код</p>';
+    }
+}
+
+function checkGuessAnswer(btn, isCorrect) {
+    if (waitingForNext) return;
+    document.querySelectorAll('.answer-btn').forEach(b => b.onclick = null);
+    waitingForNext = true;
+
+    const correctAnswer = questions[currentQuestionIndex].answers[questions[currentQuestionIndex].correct];
+
+    if (isCorrect) {
+        btn.classList.add('correct');
+        score++;
+        lastAnswerCorrect = true;
+        showToast('Правильно!', 'success', CORRECT_ANSWER_DELAY);
+        document.getElementById('guessNextBtn').classList.add('visible');
+    } else {
+        btn.classList.add('wrong');
+        document.querySelectorAll('.answer-btn').forEach(b => {
+            if (b.textContent === correctAnswer) b.classList.add('correct');
+        });
+        lastAnswerCorrect = false;
+        showToast('Неправильно!', 'error', WRONG_ANSWER_DELAY);
+        document.getElementById('guessCorrectCode').textContent = correctAnswer;
+        document.getElementById('guessCorrectAnswer').classList.add('visible');
+        document.getElementById('guessNextBtn').classList.add('visible');
+    }
+}
+
+function goToNextGuessQuestion() { currentQuestionIndex++; loadGuessQuestion(); }
+
+function checkFixAnswer() {
+    if (waitingForNext) return;
+    const userCode = document.getElementById('fixInput').value.trim();
+    const correctCode = questions[currentQuestionIndex].correct.trim();
+    const normalize = s => s.replace(/\s+/g, ' ').toLowerCase();
+
+    waitingForNext = true;
+    document.getElementById('fixSubmitBtn').style.display = 'none';
+
+    if (normalize(userCode) === normalize(correctCode)) {
+        score++;
+        lastAnswerCorrect = true;
+        showToast('Правильно!', 'success', CORRECT_ANSWER_DELAY);
+        document.getElementById('fixNextBtn').classList.add('visible');
+    } else {
+        lastAnswerCorrect = false;
+        showToast('Неверно!', 'error', WRONG_ANSWER_DELAY);
+        document.getElementById('fixCorrectCode').textContent = correctCode;
+        document.getElementById('fixCorrectAnswer').classList.add('visible');
+        document.getElementById('fixNextBtn').classList.add('visible');
+    }
+}
+
+function goToNextFixQuestion() { currentQuestionIndex++; loadFixQuestion(); }
+
+function checkBuildAnswer() {
+    if (waitingForNext) return;
+    const correct = questions[currentQuestionIndex].correct;
+
+    waitingForNext = true;
+    document.getElementById('buildSubmitBtn').style.display = 'none';
+
+    if (JSON.stringify(selectedBlocks) === JSON.stringify(correct)) {
+        score++;
+        lastAnswerCorrect = true;
+        showToast('Правильно!', 'success', CORRECT_ANSWER_DELAY);
+        document.getElementById('buildNextBtn').classList.add('visible');
+    } else {
+        lastAnswerCorrect = false;
+        showToast('Неверно!', 'error', WRONG_ANSWER_DELAY);
+        document.getElementById('buildCorrectCode').textContent = correct.join('\n');
+        document.getElementById('buildCorrectAnswer').classList.add('visible');
+        document.getElementById('buildNextBtn').classList.add('visible');
+    }
+}
+
+function goToNextBuildQuestion() { currentQuestionIndex++; loadBuildQuestion(); }
+
+function endGame() {
+    clearInterval(timer);
+
+    document.querySelectorAll('.game-screen').forEach(el => el.classList.remove('active'));
+    document.getElementById('resultScreen').classList.add('active');
+
+    const hintPenalty = hintsUsed * 0.5;
+    const adjustedScore = Math.max(0, score - hintPenalty);
+    const percentage = Math.round((adjustedScore / 7) * 100);
+    let grade, gradeClass, icon, title;
+
+    if (percentage >= 90) {
+        grade = 'Оценка: 5 (Отлично!)'; gradeClass = 'grade-5'; icon = '&#127942;'; title = 'Превосходно!';
+    } else if (percentage >= 70) {
+        grade = 'Оценка: 4 (Хорошо)'; gradeClass = 'grade-4'; icon = '&#11088;'; title = 'Отлично!';
+    } else if (percentage >= 50) {
+        grade = 'Оценка: 3 (Удовлетворительно)'; gradeClass = 'grade-3'; icon = '&#128170;'; title = 'Неплохо!';
+    } else {
+        grade = 'Оценка: 2 (Нужно больше практики)'; gradeClass = 'grade-2'; icon = '&#128218;'; title = 'Попробуй ещё!';
+    }
+
+    document.getElementById('resultIcon').innerHTML = icon;
+    document.getElementById('resultTitle').textContent = title;
+    document.getElementById('resultTitle').className = `result-title ${percentage >= 50 ? 'success' : 'fail'}`;
+    document.getElementById('resultScore').textContent = `Правильных ответов: ${score} из 7`;
+
+    const penaltyInfo = document.getElementById('hintPenaltyInfo');
+    if (hintsUsed > 0) {
+        penaltyInfo.textContent = `Использовано подсказок: ${hintsUsed} (штраф: -${hintPenalty} балла)`;
+        penaltyInfo.style.display = 'block';
+    } else {
+        penaltyInfo.style.display = 'none';
+    }
+
+    document.getElementById('resultPercentage').textContent = `${percentage}%`;
+    document.getElementById('resultGrade').textContent = grade;
+    document.getElementById('resultGrade').className = `result-grade ${gradeClass}`;
+
+    // Save to profile
+    saveGameResult(currentGame, currentDifficulty, score, 7, percentage, timeLeft);
+}
+
+function closeGame(game) {
+    clearInterval(timer);
+    document.getElementById(`${game}Game`).classList.remove('active');
+    document.getElementById('gamesGrid').style.display = 'grid';
+    document.querySelector('.difficulty-section').style.display = 'block';
+}
+
+function restartGame() {
+    document.getElementById('resultScreen').classList.remove('active');
+    startGame(currentGame);
+}
+
+function goToMenu() {
+    document.getElementById('resultScreen').classList.remove('active');
+    document.getElementById('gamesGrid').style.display = 'grid';
+    document.querySelector('.difficulty-section').style.display = 'block';
+    currentGame = null;
+}
+
+// Close modals on overlay click
+document.getElementById('aboutModal').addEventListener('click', function(e) { if (e.target === this) hideAbout(); });
+document.getElementById('authModal').addEventListener('click', function(e) { if (e.target === this) hideAuth(); });
+document.getElementById('profileModal').addEventListener('click', function(e) { if (e.target === this) hideProfile(); });
+
+// Init
+loadSession();
+</script>
+</body>
+</html>
